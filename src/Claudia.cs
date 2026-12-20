@@ -270,7 +270,7 @@ partial class Switcher : Form
 
     static void Txt(Graphics g, string str, int x, int y, int w, int h, float size, Color color, bool bold, bool center)
     {
-        using (var f = new Font("Segoe UI", size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel))
+        using (var f = new Font(bold ? "Segoe UI Variable Text Semibold" : "Segoe UI Variable Text", size, FontStyle.Regular, GraphicsUnit.Pixel))
         using (var b = new SolidBrush(color))
         using (var fmt = new StringFormat())
         {
@@ -309,16 +309,34 @@ partial class Switcher : Form
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            var g = e.Graphics;
-            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+            Smooth(e.Graphics, ClientSize, DrawSurface);
+        }
+
+        void DrawSurface(Graphics g)
+        {
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             bool hot = hover && Enabled;
             Color fill = Color.FromArgb(hot ? 26 : 0, 255, 255, 255);
             if (kind == 1)
-                Box(g, 1, 1, Width - 3, Height - 3, Enabled ? C(hot ? "FFCA88" : "FFAB79") : C("715782"), Enabled ? C(hot ? "FF89B4" : "FF609C") : C("604071"), 22);
+                Box(g, 1, 1, Width - 3, Height - 3, Enabled ? C(hot ? "FFCA88" : "FFA887") : C("715782"), Enabled ? C(hot ? "FF89B4" : "FF809E") : C("604071"), 18);
             else if (hot)
                 Box(g, 1, 1, Width - 3, Height - 3, fill, fill, 16);
-            Txt(g, Text, 0, 0, Width, Height, kind == 1 ? 16 : 19, kind == 1 && Enabled ? C("2E1034") : ink, kind == 1, true);
+            if (kind == 1)
+                Txt(g, Text, 0, -1, Width, Height, 16, Enabled ? C("28142B") : ink, true, true);
+            else
+                using (var pen = new Pen(ink, 1.4f))
+                {
+                    int x = Width / 2, y = Height / 2;
+                    if (kind == 2)
+                        g.DrawLine(pen, x - 5, y, x + 5, y);
+                    else
+                    {
+                        g.DrawLine(pen, x - 4, y - 4, x + 4, y + 4);
+                        g.DrawLine(pen, x - 4, y + 4, x + 4, y - 4);
+                    }
+                }
+
             if (Focused && ShowFocusCues)
                 g.DrawRectangle(Pens.White, 4, 4, Width - 9, Height - 9);
         }
@@ -342,27 +360,32 @@ partial class Switcher : Form
     const string NormalHint = "Claudia quits Claude Desktop before opening the other profile. Your local server stays running.";
     protected override void OnPaint(PaintEventArgs e)
     {
-        var g = e.Graphics;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        Smooth(e.Graphics, ClientSize, DrawSurface);
+    }
+
+    void DrawSurface(Graphics g)
+    {
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-        Box(g, 1, 1, 438, 270, C("381F40"), C("181329"), 25);
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+        using (var bg = new LinearGradientBrush(ClientRectangle, C("32213C"), C("191626"), 55f))
+            g.FillRectangle(bg, ClientRectangle);
         using (var pen = new Pen(blue, 2.6f))
         {
             g.DrawArc(pen, 23, 20, 20, 20, 12, 150);
             g.DrawArc(pen, 23, 20, 20, 20, 192, 150);
-            g.DrawLine(pen, 29, 28, 37, 32);
+            g.DrawLine(pen, 29, 30, 37, 30);
         }
 
-        Txt(g, "Claudia", 51, 13, 155, 32, 16, ink, true, false);
+        Txt(g, "Claudia", 51, 13, 155, 32, 15, ink, true, false);
         bool loc = title.Text == "Local model", on = title.Text == "Online account";
         string context = active == "closed" ? "Next launch" : on || loc ? "Claude Desktop" : "Status";
-        Txt(g, context, 24, 63, 385, 21, 14, muted, false, false);
-        Txt(g, title.Text, 22, 83, 397, 43, 30, ink, true, false);
+        Txt(g, context, 24, 63, 385, 21, 13, muted, false, false);
+        Txt(g, title.Text, 21, 84, 397, 43, 29, ink, true, false);
         Color dot = active == "closed" || (!loc && !on) ? muted : (loc && !ready) || (on && !detail.Text.Contains("Signed in")) ? blue : green;
         using (var brush = new SolidBrush(dot))
             g.FillEllipse(brush, 27, 142, 8, 8);
-        string sub = loc ? (ready ? "Loaded  ·  " + model : "Local model unavailable") : detail.Text.Replace("Claude.ai   /   ", "");
+        string sub = loc ? (ready ? "Loaded alias  ·  " + model : "Local model unavailable") : detail.Text.Replace("Claude.ai   /   ", "");
         if (active == "closed")
             sub = "Claude Desktop is closed";
         if (busy)
@@ -381,10 +404,37 @@ partial class Switcher : Form
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
-        if (e.Y < 76 && e.Button == MouseButtons.Left)
+        if (e.Y < 80 && e.Button == MouseButtons.Left)
         {
             ReleaseCapture();
             SendMessage(Handle, 161, 2, 0);
+        }
+    }
+
+    [DllImport("dwmapi.dll")]
+    static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        int round = 2;
+        DwmSetWindowAttribute(Handle, 33, ref round, 4);
+    }
+
+    static void Smooth(Graphics output, Size size, Action<Graphics> draw)
+    {
+        using (var image = new Bitmap(size.Width * 3, size.Height * 3))
+        {
+            using (var canvas = Graphics.FromImage(image))
+            {
+                canvas.ScaleTransform(3, 3);
+                canvas.SmoothingMode = SmoothingMode.HighQuality;
+                canvas.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+                draw(canvas);
+            }
+
+            output.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            output.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            output.DrawImage(image, new Rectangle(0, 0, size.Width, size.Height), 0, 0, image.Width, image.Height, GraphicsUnit.Pixel);
         }
     }
 
@@ -397,8 +447,6 @@ partial class Switcher : Form
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = C("21162E");
         FormBorderStyle = FormBorderStyle.None;
-        using (var p = Round(ClientRectangle, 26))
-            Region = new Region(p);
         title = new Label();
         detail = new Label();
         hint = new Label();
@@ -408,13 +456,13 @@ partial class Switcher : Form
         {
             await Switch();
         };
-        var min = Add(4, "−", 335, 11, 38, 36);
+        var min = Add(2, "Minimize", 335, 11, 38, 36);
         min.AccessibleName = "Minimize";
         min.Click += delegate
         {
             WindowState = FormWindowState.Minimized;
         };
-        var close = Add(4, "×", 383, 11, 38, 36);
+        var close = Add(3, "Close", 383, 11, 38, 36);
         close.AccessibleName = "Close";
         close.Click += delegate
         {
@@ -592,7 +640,8 @@ partial class Switcher : Form
     {
         Application.EnableVisualStyles();
 #if TESTBUILD
- Tests(args[0]);return;
+        Tests(args[0]);
+        return;
 
 #else
         using (var mutex = new System.Threading.Mutex(false, "Local\\ClaudiaProfileSwitch"))

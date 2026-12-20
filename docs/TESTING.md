@@ -19,3 +19,5 @@ Run `.\build.ps1 -Screenshots`. The fixture tests cover switching in both direct
 On Windows 11 build 26300 with Claude Desktop 19.42549.0, a failed exit left the profile unchanged. The local-to-online test completed with manual File → Exit assistance and detected a signed-in cloud account. After the menu fix, the return to local completed automatically and the gateway reported the loaded alias. Subsequent visual changes were checked with the fixture renderer. The full checklist has not been run on other versions.
 
 Claudia uses internal profile names and log messages that may change. It never force-kills Claude. A synchronous launcher error triggers rollback if Desktop is still closed. A launch timeout leaves the requested preference saved to avoid changing it under a starting process. See [recovery](SETUP.md#recovery).
+
+The live Windows display exposed a transparent button repaint artifact that did not appear in fixture screenshots. The corrected build was inspected on the desktop at 125% scaling with separate minimize and close icons and a clean primary button.

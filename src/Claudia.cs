@@ -316,6 +316,8 @@ partial class Switcher : Form
         {
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
             g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var background = new LinearGradientBrush(new Rectangle(-Left, -Top, Parent.ClientSize.Width, Parent.ClientSize.Height), C("32213C"), C("191626"), 55f))
+                g.FillRectangle(background, -1, -1, Width + 2, Height + 2);
             bool hot = hover && Enabled;
             Color fill = Color.FromArgb(hot ? 26 : 0, 255, 255, 255);
             if (kind == 1)
@@ -349,7 +351,7 @@ partial class Switcher : Form
             kind = kind,
             Text = text,
             Bounds = new Rectangle(x, y, w, h),
-            BackColor = Color.Transparent
+            BackColor = C("21162E")
         };
         Controls.Add(b);
         return b;
@@ -660,3 +662,4 @@ partial class Switcher : Form
 #endif
     }
 }
+

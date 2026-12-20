@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $csc = Join-Path $framework 'csc.exe'
-$flags = @('/nologo','/optimize+','/r:System.Web.Extensions.dll',"/r:$framework\WPF\UIAutomationClient.dll","/r:$framework\WPF\UIAutomationTypes.dll","/r:$framework\WPF\WindowsBase.dll")
+$flags = @('/nologo','/optimize+','/win32icon:assets\Claudia.ico','/r:System.Web.Extensions.dll',"/r:$framework\WPF\UIAutomationClient.dll","/r:$framework\WPF\UIAutomationTypes.dll","/r:$framework\WPF\WindowsBase.dll")
 $source = @('src\Claudia.cs','src\DesktopExit.cs')
 if ($Test -or $Screenshots) {
     New-Item -ItemType Directory -Force -Path .build | Out-Null

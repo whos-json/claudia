@@ -14,3 +14,7 @@ Use `-Screenshots` to run the tests and regenerate both screenshots from sample 
 - src/Tests.cs is compiled only into the test runner.
 
 Run the [acceptance checklist](docs/TESTING.md) after changes to switching logic. Include the Windows and Desktop versions, test results and sanitized screenshots with a pull request. Keep private configuration and logs out of Git.
+
+## Windows icon
+
+The build embeds assets/Claudia.ico in the EXE. Run `.\assets\render.ps1` to recreate the ten icon sizes and the PNG preview from RenderIcon.cs, then rebuild the app.

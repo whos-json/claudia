@@ -1,3 +1,5 @@
+<img src="assets/Claudia.png" width="72" alt="Claudia icon">
+
 # Claudia
 
 Switch Claude Desktop on Windows between your Claude.ai account and a local Basalt model. Claudia shows the current profile and one button for the other destination.
@@ -19,6 +21,10 @@ These screenshots use example data rendered by the app. Claudia is an independen
 5. Claudia requests **File → Exit**, waits for Desktop to close, changes the saved profile, then relaunches and verifies the profile. If prompted, sign in inside Claude Desktop.
 
 Claudia leaves Basalt running. It uses one Desktop profile at a time. For simultaneous chats, use the local profile in Desktop and [Claude.ai](https://claude.ai/) in a browser. Check the active profile before sending sensitive prompts.
+
+## Pin to Start
+
+Keep Claudia.exe in a permanent folder. Right-click it in Explorer and choose **Pin to Start**. If a previous pin still shows a generic icon, unpin it and pin the updated app again.
 
 ## Example Basalt alias
 

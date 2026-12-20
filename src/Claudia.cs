@@ -443,6 +443,7 @@ partial class Switcher : Form
     public Switcher()
     {
         Text = "Claudia";
+        Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         DoubleBuffered = true;
         AutoScaleMode = AutoScaleMode.None;
         ClientSize = new Size(440, 272);
@@ -662,4 +663,3 @@ partial class Switcher : Form
 #endif
     }
 }
-

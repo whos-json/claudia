@@ -18,7 +18,7 @@ These screenshots use example data rendered by the app. Claudia is an independen
 2. Configure a local Basalt gateway in Claude Desktop. Follow the [setup guide](docs/SETUP.md) if you have not saved one yet.
 3. Download the unsigned EXE or [build from source](CONTRIBUTING.md). Run it as the same Windows user who runs Claude Desktop.
 4. Save your work, click **Switch to online account** or **Switch to local model**, then confirm. Running tasks can be interrupted.
-5. Claudia requests **File → Exit**, waits for Desktop to close, changes the saved profile, then relaunches and verifies the profile. If prompted, sign in inside Claude Desktop.
+5. If Desktop is in the tray, Claudia first restores its window. Claudia requests **File → Exit**, waits for Desktop to close, changes the saved profile, then relaunches and verifies the profile. If prompted, sign in inside Claude Desktop.
 
 Claudia leaves Basalt running. It uses one Desktop profile at a time. For simultaneous chats, use the local profile in Desktop and [Claude.ai](https://claude.ai/) in a browser. Check the active profile before sending sensitive prompts.
 

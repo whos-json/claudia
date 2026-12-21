@@ -4,6 +4,8 @@
 
 Run `.\build.ps1 -Screenshots`. The fixture tests cover switching in both directions, preserving unrelated preferences, backup creation, refusing a failed exit guard, rollback on a launch exception, stale or malformed settings, loaded and offline responses, and rendering both UI states.
 
+The tray regression tests check visible, hidden, already closed and persistently hidden windows. On Windows 11 with Desktop 19.46022.0, the tray-only local instance restored and exited automatically before the online instance launched. Desktop confirmed account sign-in. No manual exit was needed.
+
 ## Desktop acceptance checklist
 
 1. Save work and confirm the starting profile in Desktop. Keep Basalt loaded.

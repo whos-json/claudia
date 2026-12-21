@@ -31,7 +31,7 @@ Look for the alias with state `loaded`. In Desktop click **Test connection**, th
 | Discovery reports zero models | Check spelling and case, restart Basalt after editing its alias, and compare the model list with Desktop’s model ID. |
 | Profile unavailable | Apply the gateway in Desktop first. Check the loopback URL and the Store installation. Claudia does not create initial credentials or override managed policy. |
 | Local model unavailable | Load the model, check the command above and verify the configured port. Claudia requires Basalt’s loaded status. |
-| Claude stays open | Choose **File → Exit** in Claude or quit from the tray within 60 seconds. A hidden window, non-English menu or accessibility issue can prevent automatic exit. |
+| Claude stays open | Claudia restores a tray-only window automatically. If a confirmation or non-English menu blocks shutdown, finish the prompt or choose **File → Exit** in Claude. Claudia waits up to 10 seconds for the window and up to 20 seconds after the exit attempt. |
 | Checking profile persists | Quit Desktop completely and reopen. Claudia blocks switching when the profile locks disagree. Never delete a live lock file. |
 | Startup unconfirmed | Open Desktop manually and verify the selected account. A slow launch can exceed the 20-second check. The new preference may already be saved. |
 | Sign-in unconfirmed | Inspect the account menu in Desktop. Complete sign-in there if requested. |

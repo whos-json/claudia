@@ -14,6 +14,20 @@ partial class Switcher
 
     static void Tests(string dir)
     {
+        int activations = 0, polls = 0;
+        Func<System.Threading.Tasks.Task> tick = () => System.Threading.Tasks.Task.FromResult(true);
+        var visible = RestoreWindow(() => false, () => new IntPtr(17), () => activations++, tick).Result;
+        Assert(visible.ToInt32() == 17 && activations == 0, "visible Desktop exits without activation");
+        var tray = RestoreWindow(() => false, () => ++polls < 4 ? IntPtr.Zero : new IntPtr(18),
+            () => activations++, tick).Result;
+        Assert(tray.ToInt32() == 18 && activations == 1, "tray Desktop reactivated once and window rediscovered");
+        var closed = RestoreWindow(() => true, () => IntPtr.Zero, () => activations++, tick).Result;
+        Assert(closed == IntPtr.Zero && activations == 1, "already exited Desktop stays closed");
+        polls = 0;
+        var stuck = RestoreWindow(() => false, () => { polls++; return IntPtr.Zero; },
+            () => activations++, tick).Result;
+        Assert(stuck == IntPtr.Zero && activations == 2 && polls == 41, "hidden window has bounded retries");
+
         Directory.CreateDirectory(dir);
         string test = Path.Combine(dir, "test.json"), bak = Path.Combine(dir, "previous.json");
         string sample = "{\"deploymentMode\": \"3p\",\"preferences\":{\"sample\":true}}";

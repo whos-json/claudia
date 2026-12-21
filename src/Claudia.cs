@@ -152,6 +152,8 @@ partial class Switcher : Form
         }
     }
 
+    static readonly int currentSession = Process.GetCurrentProcess().SessionId;
+
     static Process Desktop()
     {
         Process found = null;
@@ -159,7 +161,7 @@ partial class Switcher : Form
         {
             try
             {
-                if (p.MainModule.FileName.IndexOf(@"\WindowsApps\Claude_", StringComparison.OrdinalIgnoreCase) >= 0)
+                if (p.SessionId == currentSession && p.MainModule.FileName.IndexOf(@"\WindowsApps\Claude_", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     if (found == null || p.StartTime < found.StartTime)
                     {
@@ -550,6 +552,63 @@ partial class Switcher : Form
         }
     }
 
+    // Activate the existing single-instance app while its current profile is still selected.
+    // Refresh MainWindowHandle on each poll because Process caches the initial zero handle.
+    static async Task<IntPtr> RestoreWindow(Func<bool> exited, Func<IntPtr> window,
+        Action activate, Func<Task> pause)
+    {
+        if (exited()) return IntPtr.Zero;
+        IntPtr handle = window();
+        if (handle != IntPtr.Zero || exited()) return handle;
+        activate();
+        for (int i = 0; i < 40 && !exited(); i++)
+        {
+            await pause();
+            if (exited()) break;
+            handle = window();
+            if (handle != IntPtr.Zero) return handle;
+        }
+        return IntPtr.Zero;
+    }
+
+    async Task StopDesktop(Process process)
+    {
+        int pid = process.Id;
+        hint.Text = "Closing Claude Desktop…";
+        IntPtr handle = await RestoreWindow(
+            () => process.HasExited,
+            () => { process.Refresh(); return process.MainWindowHandle; },
+            () => {
+                hint.Text = "Restoring Claude Desktop from the tray to close it…";
+                Launch();
+            },
+            () => Task.Delay(250));
+        if (handle != IntPtr.Zero && !process.HasExited)
+        {
+            hint.Text = "Closing Claude Desktop. Finish any open confirmation in Claude.";
+            ShowWindow(handle, 9);
+            SetForegroundWindow(handle);
+            await Task.Delay(450);
+            if (!process.HasExited)
+                await Task.Run(() => ExitDesktop(pid));
+        }
+
+        for (int i = 0; i < 40; i++)
+        {
+            using (var remaining = Desktop())
+            {
+                if (remaining == null && !File.Exists(Path.Combine(local, "lockfile"))
+                        && !File.Exists(Path.Combine(cloud, "lockfile")))
+                    return;
+            }
+            if (i == 6 || handle == IntPtr.Zero)
+                hint.Text = "Claude is still open. Choose File → Exit or Quit from its tray menu.";
+            await Task.Delay(500);
+        }
+        RequireClosed();
+    }
+
+
     async Task Switch()
     {
         if (busy || !go.Enabled)
@@ -575,32 +634,8 @@ partial class Switcher : Form
                 {
                     if (active == "closed" || Active(p) != before)
                         throw new Exception("Claude is changing profiles. Please retry.");
-                    hint.Text = "Waiting for Claude to exit. If it stays open, choose File → Exit in Claude.";
-                    IntPtr h = p.MainWindowHandle;
-                    if (h != IntPtr.Zero)
-                    {
-                        ShowWindow(h, 9);
-                        SetForegroundWindow(h);
-                        await Task.Delay(350);
-                        await Task.Run(() => ExitDesktop(p.Id));
-                    }
-
-                    for (int i = 0; i < 120; i++)
-                    {
-                        await Task.Delay(500);
-                        using (var check = Desktop())
-                        {
-                            if (check == null)
-                                break;
-                        }
-                    }
+                    await StopDesktop(p);
                 }
-            }
-
-            using (var check = Desktop())
-            {
-                if (check != null)
-                    throw new Exception("Claude is still running. Quit it from the system tray and retry. No settings changed.");
             }
 
             RequireClosed();
